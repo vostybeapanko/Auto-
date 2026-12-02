@@ -1,0 +1,147 @@
+(function () {
+  const A = window.AUTO;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const curKm = A.kmPriKoupi;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const num = (n) => n.toLocaleString("cs-CZ");
+  const parse = (d) => new Date(d + "T00:00:00");
+  const fmt = (d) => { const x = typeof d === "string" ? parse(d) : d; return `${x.getDate()}. ${x.getMonth() + 1}. ${x.getFullYear()}`; };
+  const addMonths = (d, m) => { const x = parse(d); x.setMonth(x.getMonth() + m); return x; };
+  const daysTo = (d) => Math.round((d - today) / 86400000);
+
+  // --- hlavička
+  $("nazev").textContent = A.nazev;
+  $("podtitul").textContent = A.podtitul;
+  $("spz").textContent = A.spz;
+
+  // --- stav intervalů
+  function stav(i) {
+    if (!i.posledni) return { lvl: "warn", text: "Nedoloženo", next: "—" };
+    let nextDate = i.dalsiDatum ? parse(i.dalsiDatum) : i.mesice ? addMonths(i.posledni, i.mesice) : null;
+    let nextKm = i.km != null && i.kmInterval ? i.km + i.kmInterval : null;
+    const parts = [];
+    if (nextDate) parts.push(fmt(nextDate));
+    if (nextKm) parts.push(`${num(nextKm)} km`);
+    if (!nextDate && !nextKm && i.kmInterval) parts.push(`+${num(i.kmInterval)} km`);
+    const next = parts.length ? parts.join(" / ") : (i.pozn || "—");
+
+    let lvl = "ok", text = "V pořádku";
+    const dd = nextDate ? daysTo(nextDate) : null;
+    const dk = nextKm ? nextKm - curKm : null;
+    if ((dd !== null && dd < 0) || (dk !== null && dk <= 0)) {
+      lvl = "bad";
+      text = dd !== null && dd < 0 ? `Prošlé ${fmt(nextDate)}` : "Po termínu";
+    } else if ((dd !== null && dd <= 60) || (dk !== null && dk <= 5000)) {
+      lvl = "warn";
+      text = dd !== null && dd <= 60 ? `Za ${dd} dní` : `Za ${num(dk)} km`;
+    } else if (!nextDate && !nextKm) {
+      lvl = "ok"; text = "Bez termínu";
+    }
+    return { lvl, text, next };
+  }
+  const intervaly = A.intervaly.map((i) => ({ ...i, s: stav(i) }));
+
+  // --- statistiky
+  const firstReg = parse("2018-02-19");
+  const years = Math.floor((today - firstReg) / (365.25 * 86400000));
+  const stk = intervaly.find((i) => i.co.startsWith("STK"));
+  const faktury = A.servis.filter((s) => s.cena);
+  const sumCena = faktury.reduce((a, s) => a + s.cena, 0);
+  const stats = [
+    { label: "Najeto", value: `${num(curKm)} km`, sub: "při koupi 10/2026" },
+    { label: "Stáří", value: `${years} let`, sub: "1. registrace 2/2018" },
+    { label: "STK", value: stk.s.lvl === "bad" ? "Prošlá" : "Platná", sub: `platnost do ${fmt(stk.dalsiDatum)}`, cls: stk.s.lvl === "bad" ? "bad" : stk.s.lvl === "warn" ? "warn" : "" },
+    { label: "Doložené náklady", value: `${num(sumCena)} Kč`, sub: `${faktury.length} faktur` }
+  ];
+  $("stats").innerHTML = stats.map((s) => `
+    <div class="stat ${s.cls || ""}">
+      <div class="label">${esc(s.label)}</div>
+      <div class="value">${esc(s.value)}</div>
+      <div class="sub">${esc(s.sub)}</div>
+    </div>`).join("");
+
+  // --- co řešit
+  const rank = { bad: 0, warn: 1 };
+  const alerts = intervaly
+    .filter((i) => i.s.lvl === "bad" || i.s.lvl === "warn")
+    .sort((a, b) => rank[a.s.lvl] - rank[b.s.lvl])
+    .map((i) => `<li><span class="dot ${i.s.lvl}"></span><span><strong>${esc(i.co)}</strong> – ${esc(i.s.text.toLowerCase())}${i.posledni ? `, naposledy ${fmt(i.posledni)}` : ""}</span></li>`);
+  const notes = A.pozor.map((p) => `<li><span class="dot"></span><span>${esc(p)}</span></li>`);
+  $("alerts").innerHTML = alerts.concat(notes).join("");
+
+  // --- graf kilometrů
+  function chart() {
+    const pts = A.servis.filter((s) => s.km != null).map((s) => ({ t: parse(s.d).getTime(), km: s.km, d: s.d, kde: s.kde })).sort((a, b) => a.t - b.t);
+    const buy = { t: parse(A.datumKoupe).getTime(), km: A.kmPriKoupi, d: A.datumKoupe };
+    const W = Math.max(320, $("chart").clientWidth || 760), H = W < 500 ? 220 : 260, L = 52, R = 12, T = 34, B = 30;
+    const t0 = pts[0].t, t1 = buy.t;
+    const maxKm = Math.ceil(buy.km / 100000) * 100000;
+    const x = (t) => L + (t - t0) / (t1 - t0) * (W - L - R);
+    const y = (v) => H - B - v / maxKm * (H - T - B);
+    const path = pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.km).toFixed(1)}`).join(" ");
+    const last = pts[pts.length - 1];
+    let grid = "";
+    for (let v = 0; v <= maxKm; v += 100000) {
+      grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#ecebe7"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#8a8984">${v / 1000} tis.</text>`;
+    }
+    let years = "";
+    const step = W < 500 ? 2 : 1;
+    for (let yr = parse(pts[0].d).getFullYear() + 1; yr <= parse(A.datumKoupe).getFullYear(); yr += step) {
+      years += `<text x="${x(new Date(yr, 0, 1).getTime())}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#8a8984">${yr}</text>`;
+    }
+    const dots = pts.map((p) => `<circle cx="${x(p.t)}" cy="${y(p.km)}" r="3.5" fill="#b9b7b0"><title>${fmt(p.d)}: ${num(p.km)} km – ${esc(p.kde)}</title></circle>`).join("");
+    $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stav tachometru podle dokladů">
+      ${grid}${years}
+      <path d="${path}" fill="none" stroke="#b9b7b0" stroke-width="2"/>
+      <line x1="${x(last.t)}" y1="${y(last.km)}" x2="${x(buy.t)}" y2="${y(buy.km)}" stroke="#1f5fd1" stroke-width="2" stroke-dasharray="5 4"/>
+      ${dots}
+      <circle cx="${x(buy.t)}" cy="${y(buy.km)}" r="5" fill="#1f5fd1"><title>${fmt(buy.d)}: ${num(buy.km)} km – při koupi</title></circle>
+      <text x="${x(buy.t) - 10}" y="${y(buy.km) - 10}" text-anchor="end" font-size="12" fill="#1b1b19">${num(buy.km)} km při koupi</text>
+      <text x="${x(last.t) - 6}" y="${y(last.km) - 12}" text-anchor="end" font-size="12" fill="#6d6c67">${num(last.km)} km${W < 500 ? "" : " poslední doklad"}</text>
+    </svg>`;
+    const perYear = Math.round(last.km / ((last.t - t0) / (365.25 * 86400000)));
+    $("km-note").textContent = `průměr ${num(perYear)} km/rok`;
+  }
+  chart();
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(chart, 150); });
+
+  // --- servisní historie
+  const KAT = [["vse", "Vše"], ["olej", "Olej"], ["dsg", "DSG"], ["brzdy", "Brzdy"], ["rozvody", "Rozvody"], ["oprava", "Opravy"], ["pneu", "Pneu"], ["stk", "STK"]];
+  let active = "vse";
+  function renderTimeline() {
+    const rows = A.servis.filter((s) => active === "vse" || s.kat.includes(active));
+    $("timeline").innerHTML = rows.map((s) => `
+      <li>
+        <div class="t-left"><div class="t-date">${fmt(s.d)}</div><div class="t-km">${s.km != null ? num(s.km) + " km" : "km neuvedeno"}</div></div>
+        <div class="t-body"><div class="t-what">${esc(s.co)}</div><div class="t-where">${esc(s.kde)}</div></div>
+        <div class="t-price">${s.cena ? num(s.cena) + " Kč" : ""}</div>
+      </li>`).join("");
+    $("servis-sum").textContent = `${rows.length} ${rows.length === 1 ? "záznam" : rows.length < 5 ? "záznamy" : "záznamů"}`;
+    [...$("filters").children].forEach((b) => b.setAttribute("aria-selected", b.dataset.k === active));
+  }
+  $("filters").innerHTML = KAT.map(([k, l]) => `<button type="button" role="tab" data-k="${k}">${l}</button>`).join("");
+  $("filters").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    active = b.dataset.k;
+    renderTimeline();
+  });
+  renderTimeline();
+
+  // --- intervaly
+  $("intervaly").querySelector("tbody").innerHTML = intervaly.map((i) => `
+    <tr>
+      <td>${esc(i.co)}</td>
+      <td>${i.posledni ? fmt(i.posledni) + (i.km != null ? `<div class="muted small">${num(i.km)} km</div>` : "") : '<span class="muted">—</span>'}</td>
+      <td>${esc(i.s.next)}</td>
+      <td><span class="status"><span class="dot ${i.s.lvl}"></span>${esc(i.s.text)}</span></td>
+    </tr>`).join("");
+
+  // --- technika a vlastníci
+  $("technika").innerHTML = A.technika.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  $("vlastnici").innerHTML = A.vlastnici.map((o) => `
+    <li><div class="o-when">${esc(o.obdobi)}</div><div class="o-who">${esc(o.kdo)}</div><div class="o-note">${esc(o.pozn)}</div></li>`).join("");
+})();
