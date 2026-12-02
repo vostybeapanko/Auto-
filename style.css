@@ -59,6 +59,24 @@ code { font-size: 0.95em; }
 .dot.ok { background: var(--ok); }
 .alerts strong { font-weight: 600; }
 
+.lead { margin: -6px 0 6px; }
+.copy {
+  font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+}
+.copy:hover { border-color: #c9c6bf; }
+.sources { list-style: none; margin: 0; padding: 0; }
+.sources li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.sources li:first-child { border-top: 0; }
+.s-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.s-res { font-size: 14px; margin-top: 2px; }
+.s-desc { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+.s-link { font-size: 14px; color: var(--accent); text-decoration: none; align-self: start; white-space: nowrap; }
+.s-link:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  .sources li { grid-template-columns: 1fr; }
+}
+
 .chart svg { width: 100%; height: auto; display: block; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -95,6 +113,10 @@ code { font-size: 0.95em; }
 .owners .o-when { font-size: 13px; color: var(--muted); }
 .owners .o-who { font-weight: 600; margin-top: 2px; }
 .owners .o-note { font-size: 13px; color: var(--muted); }
+
+.equip { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 32px; font-size: 14px; }
+.equip li { break-inside: avoid; padding: 7px 0; border-top: 1px solid var(--line); }
+@media (max-width: 720px) { .equip { columns: 1; } }
 
 .foot { padding-top: 8px; }
 

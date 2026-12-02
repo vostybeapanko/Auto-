@@ -7,8 +7,11 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const num = (n) => n.toLocaleString("cs-CZ");
-  const parse = (d) => new Date(d + "T00:00:00");
-  const fmt = (d) => { const x = typeof d === "string" ? parse(d) : d; return `${x.getDate()}. ${x.getMonth() + 1}. ${x.getFullYear()}`; };
+  const parse = (d) => new Date((d.length === 7 ? d + "-01" : d) + "T00:00:00");
+  const fmt = (d) => {
+    if (typeof d === "string" && d.length === 7) { const x = parse(d); return `${x.getMonth() + 1}/${x.getFullYear()}`; }
+    const x = typeof d === "string" ? parse(d) : d; return `${x.getDate()}. ${x.getMonth() + 1}. ${x.getFullYear()}`;
+  };
   const addMonths = (d, m) => { const x = parse(d); x.setMonth(x.getMonth() + m); return x; };
   const daysTo = (d) => Math.round((d - today) / 86400000);
 
@@ -23,7 +26,7 @@
     let nextDate = i.dalsiDatum ? parse(i.dalsiDatum) : i.mesice ? addMonths(i.posledni, i.mesice) : null;
     let nextKm = i.km != null && i.kmInterval ? i.km + i.kmInterval : null;
     const parts = [];
-    if (nextDate) parts.push(fmt(nextDate));
+    if (nextDate) parts.push(i.dalsiDatum ? fmt(i.dalsiDatum) : fmt(nextDate));
     if (nextKm) parts.push(`${num(nextKm)} km`);
     if (!nextDate && !nextKm && i.kmInterval) parts.push(`+${num(i.kmInterval)} km`);
     const next = parts.length ? parts.join(" / ") : (i.pozn || "—");
@@ -69,8 +72,30 @@
     .filter((i) => i.s.lvl === "bad" || i.s.lvl === "warn")
     .sort((a, b) => rank[a.s.lvl] - rank[b.s.lvl])
     .map((i) => `<li><span class="dot ${i.s.lvl}"></span><span><strong>${esc(i.co)}</strong> – ${esc(i.s.text.toLowerCase())}${i.posledni ? `, naposledy ${fmt(i.posledni)}` : ""}</span></li>`);
+  const manual = (A.alerty || []).map((a) => ({ lvl: a.lvl, html: `<li><span class="dot ${a.lvl}"></span><span><strong>${esc(a.co)}</strong> – ${esc(a.text)}</span></li>` }));
+  const bad = manual.filter((m) => m.lvl === "bad").map((m) => m.html);
+  const warn = manual.filter((m) => m.lvl !== "bad").map((m) => m.html);
   const notes = A.pozor.map((p) => `<li><span class="dot"></span><span>${esc(p)}</span></li>`);
-  $("alerts").innerHTML = alerts.concat(notes).join("");
+  const badAuto = alerts.filter((h) => h.includes("dot bad"));
+  const warnAuto = alerts.filter((h) => !h.includes("dot bad"));
+  $("alerts").innerHTML = badAuto.concat(bad, warn, warnAuto, notes).join("");
+
+  // --- veřejné zdroje
+  $("verejne").innerHTML = (A.verejne || []).map((v) => `
+    <li>
+      <div>
+        <div class="s-name">${v.stav === "warn" || v.stav === "bad" || v.stav === "ok" ? `<span class="dot ${v.stav}"></span>` : ""}${esc(v.nazev)}</div>
+        <div class="s-res">${esc(v.vysledek)}</div>
+        <div class="s-desc">${esc(v.popis)}</div>
+      </div>
+      <a class="s-link" href="${esc(v.odkaz)}" target="_blank" rel="noopener">${esc(v.odkazText)} ↗</a>
+    </li>`).join("");
+  $("copy-vin").addEventListener("click", async (e) => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(A.vin); b.textContent = "VIN zkopírováno"; }
+    catch (_) { b.textContent = A.vin; }
+    setTimeout(() => { b.textContent = "Zkopírovat VIN"; }, 2000);
+  });
 
   // --- graf kilometrů
   function chart() {
@@ -100,7 +125,6 @@
       ${dots}
       <circle cx="${x(buy.t)}" cy="${y(buy.km)}" r="5" fill="#1f5fd1"><title>${fmt(buy.d)}: ${num(buy.km)} km – při koupi</title></circle>
       <text x="${x(buy.t) - 10}" y="${y(buy.km) - 10}" text-anchor="end" font-size="12" fill="#1b1b19">${num(buy.km)} km při koupi</text>
-      <text x="${x(last.t) - 6}" y="${y(last.km) - 12}" text-anchor="end" font-size="12" fill="#6d6c67">${num(last.km)} km${W < 500 ? "" : " poslední doklad"}</text>
     </svg>`;
     const perYear = Math.round(last.km / ((last.t - t0) / (365.25 * 86400000)));
     $("km-note").textContent = `průměr ${num(perYear)} km/rok`;
@@ -141,6 +165,7 @@
     </tr>`).join("");
 
   // --- technika a vlastníci
+  $("vybava").innerHTML = (A.vybava || []).map((v) => `<li>${esc(v)}</li>`).join("");
   $("technika").innerHTML = A.technika.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
   $("vlastnici").innerHTML = A.vlastnici.map((o) => `
     <li><div class="o-when">${esc(o.obdobi)}</div><div class="o-who">${esc(o.kdo)}</div><div class="o-note">${esc(o.pozn)}</div></li>`).join("");

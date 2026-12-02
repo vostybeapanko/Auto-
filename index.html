@@ -26,6 +26,15 @@
 
     <section class="card">
       <div class="card-head">
+        <h2>Veřejné zdroje</h2>
+        <button type="button" class="copy" id="copy-vin">Zkopírovat VIN</button>
+      </div>
+      <p class="muted small lead">Oficiální registry se ověřují podle VIN ručně (formulář, u tachometru i opis kódu). Výsledek pak dopiš do <code>data.js</code>.</p>
+      <ul class="sources" id="verejne"></ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
         <h2>Kilometry</h2>
         <span class="muted small" id="km-note"></span>
       </div>
@@ -62,8 +71,13 @@
       </section>
     </div>
 
+    <section class="card">
+      <h2>Výbava</h2>
+      <ul class="equip" id="vybava"></ul>
+    </section>
+
     <footer class="foot muted small">
-      Zdroj: servisní doklady, digitální servisní plán Škoda, protokol STK a COC list. Data se upravují v <code>data.js</code>.
+      Zdroj: servisní doklady, digitální servisní plán Škoda, protokol STK, COC list a report carVertical (25. 10. 2026). Data se upravují v <code>data.js</code>.
     </footer>
   </main>
 
