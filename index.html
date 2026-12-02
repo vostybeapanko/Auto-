@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Octavia 1BU 8608 – kniha auta</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -10,45 +10,57 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Octavia">
-  <meta name="theme-color" content="#f6f6f4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101110" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="bar">
+    <div class="bar-in">
+      <a class="bar-id" href="#prehled"><span class="mini-plate"><i>CZ</i><span id="spz-mini"></span></span></a>
+      <nav class="nav">
+        <a href="#prehled">Přehled</a>
+        <a href="#udrzba">Údržba</a>
+        <a href="#historie">Historie</a>
+        <a href="#zdroje">Zdroje</a>
+        <a href="#auto">Auto</a>
+      </nav>
+    </div>
+  </header>
+
   <main class="wrap">
-    <header class="top">
-      <div>
-        <h1 id="nazev"></h1>
-        <p class="muted" id="podtitul"></p>
+    <section class="hero" id="prehled">
+      <div class="hero-top">
+        <div>
+          <h1 id="nazev"></h1>
+          <p class="muted" id="podtitul"></p>
+        </div>
+        <div class="plate" aria-label="SPZ"><span class="plate-eu">CZ</span><span id="spz"></span></div>
       </div>
-      <div class="plate" aria-label="SPZ"><span class="plate-eu">CZ</span><span id="spz"></span></div>
-    </header>
+      <div class="stats" id="stats"></div>
+    </section>
 
-    <section class="stats" id="stats"></section>
-
-    <section class="card">
+    <section class="card" id="udrzba">
       <div class="card-head">
         <h2>Příští údržba</h2>
         <label class="km-field">Tachometr <input id="km-input" type="number" inputmode="numeric" min="0" step="1"> km</label>
       </div>
+      <div class="ruler" id="ruler"></div>
       <div class="plan" id="plan"></div>
-      <p class="muted small plan-note">≈ = stav km u poslední výměny není v dokladu, je odhadnutý. Interval oleje počítán 15 000 km / 1 rok, DSG a palivový filtr 60 000 km.</p>
+      <p class="muted small plan-note">≈ stav km u poslední výměny není v dokladu, je odhadnutý. Olej počítán po 15 000 km nebo roce, DSG a palivový filtr po 60 000 km.</p>
     </section>
 
-    <section class="card" id="alerts-card">
+    <section class="card">
       <h2>Co řešit</h2>
       <ul class="alerts" id="alerts"></ul>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Veřejné zdroje</h2>
-        <button type="button" class="copy" id="copy-vin">Zkopírovat VIN</button>
-      </div>
-      <p class="muted small lead">Oficiální registry se ověřují podle VIN ručně (formulář, u tachometru i opis kódu). Výsledek pak dopiš do <code>data.js</code>.</p>
-      <ul class="sources" id="verejne"></ul>
-    </section>
-
-    <section class="card">
+    <section class="card" id="historie">
       <div class="card-head">
         <h2>Kilometry</h2>
         <span class="muted small" id="km-note"></span>
@@ -75,7 +87,16 @@
       </div>
     </section>
 
-    <div class="grid-2">
+    <section class="card" id="zdroje">
+      <div class="card-head">
+        <h2>Veřejné zdroje</h2>
+        <button type="button" class="btn" id="copy-vin">Zkopírovat VIN</button>
+      </div>
+      <p class="muted small lead">Oficiální registry se ověřují podle VIN ručně (formulář, u tachometru i opis kódu). Výsledek pak dopiš do <code>data.js</code>.</p>
+      <ul class="sources" id="verejne"></ul>
+    </section>
+
+    <div class="grid-2" id="auto">
       <section class="card">
         <h2>Technické údaje</h2>
         <dl class="specs" id="technika"></dl>

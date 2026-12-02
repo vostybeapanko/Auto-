@@ -21,6 +21,7 @@
   $("nazev").textContent = A.nazev;
   $("podtitul").textContent = A.podtitul;
   $("spz").textContent = A.spz;
+  $("spz-mini").textContent = A.spz;
 
   // --- stav intervalů
   function stav(i) {
@@ -78,9 +79,9 @@
     .map(({ i }) => {
       const s = i.s;
       const main = s.nextKm ? `${s.odhad ? "≈ " : ""}${num(Math.round(s.nextKm / 100) * 100)} km` : (i.dalsiDatum ? fmt(i.dalsiDatum) : fmt(s.nextDate));
-      const sub = s.nextKm && s.nextDate ? `nebo ${i.dalsiDatum ? fmt(i.dalsiDatum) : fmt(s.nextDate)}` : s.nextKm ? `naposledy při ${s.odhad ? "≈ " : ""}${num(i.km != null ? i.km : i.kmOdhad)} km` : `naposledy ${fmt(i.posledni)}`;
+      const sub = s.nextKm && s.nextDate ? `nebo ${i.dalsiDatum ? fmt(i.dalsiDatum) : fmt(s.nextDate)}` : s.nextKm ? `minule ${s.odhad ? "≈ " : ""}${num(i.km != null ? i.km : i.kmOdhad)} km` : `minule ${fmt(i.posledni)}`;
       const st = s.lvl === "bad" ? "už prošlé" : s.lvl === "warn" ? "brzy" : "v pořádku";
-      return `<div class="plan-item"><div class="label">${esc(i.kratce)}</div><div class="value">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="plan-st"><span class="dot ${s.lvl}"></span>${st}</div></div>`;
+      return `<div class="plan-item"><div class="label">${esc(i.kratce)}</div><div class="value">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="plan-st ${s.lvl}"><span class="dot ${s.lvl}"></span>${st}</div></div>`;
     });
   $("plan").innerHTML = planItems.join("");
   const kmIn = $("km-input");
@@ -135,27 +136,76 @@
     const last = pts[pts.length - 1];
     let grid = "";
     for (let v = 0; v <= maxKm; v += 100000) {
-      grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#ecebe7"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#8a8984">${v / 1000} tis.</text>`;
+      grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="c-grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="c-axis">${v / 1000} tis.</text>`;
     }
     let years = "";
     const step = W < 500 ? 2 : 1;
     for (let yr = parse(pts[0].d).getFullYear() + 1; yr <= parse(A.datumKoupe).getFullYear(); yr += step) {
-      years += `<text x="${x(new Date(yr, 0, 1).getTime())}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#8a8984">${yr}</text>`;
+      years += `<text x="${x(new Date(yr, 0, 1).getTime())}" y="${H - 8}" text-anchor="middle" class="c-axis">${yr}</text>`;
     }
-    const dots = pts.map((p) => `<circle cx="${x(p.t)}" cy="${y(p.km)}" r="3.5" fill="#b9b7b0"><title>${fmt(p.d)}: ${num(p.km)} km – ${esc(p.kde)}</title></circle>`).join("");
+    const dots = pts.map((p) => `<circle cx="${x(p.t)}" cy="${y(p.km)}" r="3.5" class="c-pt"><title>${fmt(p.d)}: ${num(p.km)} km – ${esc(p.kde)}</title></circle>`).join("");
     $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stav tachometru podle dokladů">
       ${grid}${years}
-      <path d="${path}" fill="none" stroke="#b9b7b0" stroke-width="2"/>
-      <line x1="${x(last.t)}" y1="${y(last.km)}" x2="${x(buy.t)}" y2="${y(buy.km)}" stroke="#1f5fd1" stroke-width="2" stroke-dasharray="5 4"/>
+      <path d="${path}" fill="none" class="c-line" stroke-width="2"/>
+      <line x1="${x(last.t)}" y1="${y(last.km)}" x2="${x(buy.t)}" y2="${y(buy.km)}" class="c-buy" stroke-width="2" stroke-dasharray="5 4"/>
       ${dots}
-      <circle cx="${x(buy.t)}" cy="${y(buy.km)}" r="5" fill="#1f5fd1"><title>${fmt(buy.d)}: ${num(buy.km)} km – při koupi</title></circle>
-      <text x="${x(buy.t) - 10}" y="${y(buy.km) - 10}" text-anchor="end" font-size="12" fill="#1b1b19">${num(buy.km)} km při koupi</text>
+      <circle cx="${x(buy.t)}" cy="${y(buy.km)}" r="5" class="c-buy"><title>${fmt(buy.d)}: ${num(buy.km)} km – při koupi</title></circle>
+      <text x="${x(buy.t) - 10}" y="${y(buy.km) - 10}" text-anchor="end" class="c-buy-text">${num(buy.km)} km při koupi</text>
     </svg>`;
     const perYear = Math.round(last.km / ((last.t - t0) / (365.25 * 86400000)));
     $("km-note").textContent = `průměr ${num(perYear)} km/rok`;
   }
-  chart();
-  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(chart, 150); });
+  // --- kilometrová osa údržby
+  function ruler() {
+    const box = $("ruler");
+    const items = intervaly.filter((i) => i.kratce && i.s.nextKm);
+    if (!items.length) { box.innerHTML = ""; return; }
+    const groups = [];
+    items.forEach((i) => {
+      const k = Math.round(i.s.nextKm / 100) * 100;
+      const g = groups.find((g) => g.km === k);
+      if (g) { g.names.push(i.kratce); if (rankLvl(i.s.lvl) < rankLvl(g.lvl)) g.lvl = i.s.lvl; g.odhad = g.odhad || i.s.odhad; }
+      else groups.push({ km: k, names: [i.kratce], lvl: i.s.lvl, odhad: i.s.odhad });
+    });
+    groups.sort((a, b) => a.km - b.km);
+    const W = Math.max(320, box.clientWidth || 900), L = 8, R = 8;
+    const lo = Math.floor((Math.min(curKm, groups[0].km) - 4000) / 10000) * 10000;
+    const hi = Math.ceil((Math.max(curKm, groups[groups.length - 1].km) + 4000) / 10000) * 10000;
+    const x = (v) => L + (v - lo) / (hi - lo) * (W - L - R);
+    const ty = 46, half = W < 500 ? 62 : 78;
+    const clamp = (v) => Math.max(L + half, Math.min(W - R - half, v));
+    let ticks = "";
+    const tstep = W < 500 ? 20000 : 10000;
+    for (let v = lo; v <= hi; v += tstep) ticks += `<text x="${x(v)}" y="${ty + 22}" text-anchor="${v === lo ? "start" : v === hi ? "end" : "middle"}" class="r-tick">${v / 1000} tis.</text>`;
+    let lastX = -1e9, level = 0, maxLevel = 0;
+    const marks = groups.map((g) => {
+      const cx = x(g.km), lx = clamp(cx);
+      level = lx - lastX < half * 2 + 6 ? level + 1 : 0;
+      maxLevel = Math.max(maxLevel, level);
+      lastX = lx;
+      const ly = ty + 50 + level * 40;
+      const name = g.names.join(" + ");
+      return `<line x1="${cx}" x2="${cx}" y1="${ty + 8}" y2="${ly - 13}" class="r-stem"/>
+        <circle cx="${cx}" cy="${ty}" r="8" class="r-ring"/><circle cx="${cx}" cy="${ty}" r="5" class="r-dot-${g.lvl}"><title>${esc(name)}: ${num(g.km)} km</title></circle>
+        <text x="${lx}" y="${ly}" text-anchor="middle" class="r-lbl">${esc(name)}</text>
+        <text x="${lx}" y="${ly + 16}" text-anchor="middle" class="r-sub">${g.odhad ? "≈ " : ""}${num(g.km)} km</text>`;
+    }).join("");
+    const H = ty + 50 + maxLevel * 40 + 24;
+    const nx = x(curKm), chipW = 124, chipX = Math.max(L, Math.min(W - R - chipW, nx - chipW / 2));
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kilometrová osa údržby">
+      <line x1="${L}" x2="${W - R}" y1="${ty}" y2="${ty}" class="r-track" stroke-width="6" stroke-linecap="round"/>
+      <line x1="${L}" x2="${nx}" y1="${ty}" y2="${ty}" class="r-done" stroke-width="6" stroke-linecap="round"/>
+      ${ticks}
+      <rect x="${chipX}" y="2" width="${chipW}" height="24" rx="12" class="r-now"/>
+      <text x="${chipX + chipW / 2}" y="18.5" text-anchor="middle" class="r-now-text">Teď ${num(curKm)} km</text>
+      <line x1="${nx}" x2="${nx}" y1="26" y2="${ty}" class="r-now" stroke="currentColor" style="stroke:var(--text)" stroke-width="2"/>
+      ${marks}
+    </svg>`;
+  }
+  function rankLvl(l) { return l === "bad" ? 0 : l === "warn" ? 1 : 2; }
+  function redraw() { chart(); ruler(); }
+  redraw();
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(redraw, 150); });
 
   // --- servisní historie
   const KAT = [["vse", "Vše"], ["olej", "Olej"], ["dsg", "DSG"], ["brzdy", "Brzdy"], ["rozvody", "Rozvody"], ["oprava", "Opravy"], ["pneu", "Pneu"], ["stk", "STK"]];
