@@ -37,12 +37,12 @@ window.AUTO = {
 
   // interval: měsíce a/nebo km od posledního provedení
   intervaly: [
-    { co: "STK + emise", posledni: "2026-02", km: 242681, dalsiDatum: "2028-02", pozn: "dle carVertical; přesný den ověřit v ORV" },
-    { co: "Brzdová kapalina", posledni: "2024-11-21", km: 214060, mesice: 24 },
-    { co: "Motorový olej + filtr", posledni: "2025-10-27", km: null, mesice: 12, kmInterval: 15000 },
-    { co: "Olej DSG + filtr", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
-    { co: "Palivový filtr", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
-    { co: "Vzduchový a kabinový filtr", posledni: "2025-10-27", km: null, mesice: 12 },
+    { co: "STK + emise", kratce: "STK", posledni: "2026-02", km: 242681, dalsiDatum: "2028-02", pozn: "dle carVertical; přesný den ověřit v ORV" },
+    { co: "Brzdová kapalina", kratce: "Brzdová kapalina", posledni: "2024-11-21", km: 214060, mesice: 24 },
+    { co: "Motorový olej + filtr", kratce: "Olej + filtr", posledni: "2025-10-27", km: null, kmOdhad: 234000, mesice: 12, kmInterval: 15000 },
+    { co: "Olej DSG + filtr", kratce: "Olej DSG", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
+    { co: "Palivový filtr", kratce: "Palivový filtr", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
+    { co: "Vzduchový a kabinový filtr", kratce: "Vzduch. a kabin. filtr", posledni: "2025-10-27", km: null, kmOdhad: 234000, mesice: 12, kmInterval: 30000 },
     { co: "Rozvody + vodní pumpa", posledni: "2022-10-20", km: 160537, pozn: "interval ověřit dle VIN" },
     { co: "Zadní brzdy", posledni: "2025-04-25", km: 221708, pozn: "podle opotřebení" },
     { co: "Přední brzdy", posledni: null, pozn: "výměna nedoložena" },

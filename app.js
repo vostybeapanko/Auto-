@@ -2,7 +2,9 @@
   const A = window.AUTO;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const curKm = A.kmPriKoupi;
+  let savedKm = null;
+  try { savedKm = parseInt(localStorage.getItem("auto-km"), 10) || null; } catch (_) {}
+  const curKm = savedKm && savedKm >= A.kmPriKoupi ? savedKm : A.kmPriKoupi;
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -24,10 +26,12 @@
   function stav(i) {
     if (!i.posledni) return { lvl: "warn", text: "Nedoloženo", next: "—" };
     let nextDate = i.dalsiDatum ? parse(i.dalsiDatum) : i.mesice ? addMonths(i.posledni, i.mesice) : null;
-    let nextKm = i.km != null && i.kmInterval ? i.km + i.kmInterval : null;
+    const baseKm = i.km != null ? i.km : i.kmOdhad != null ? i.kmOdhad : null;
+    const odhad = i.km == null && i.kmOdhad != null;
+    let nextKm = baseKm != null && i.kmInterval ? baseKm + i.kmInterval : null;
     const parts = [];
     if (nextDate) parts.push(i.dalsiDatum ? fmt(i.dalsiDatum) : fmt(nextDate));
-    if (nextKm) parts.push(`${num(nextKm)} km`);
+    if (nextKm) parts.push(`${odhad ? "≈ " : ""}${num(nextKm)} km`);
     if (!nextDate && !nextKm && i.kmInterval) parts.push(`+${num(i.kmInterval)} km`);
     const next = parts.length ? parts.join(" / ") : (i.pozn || "—");
 
@@ -43,7 +47,7 @@
     } else if (!nextDate && !nextKm) {
       lvl = "ok"; text = "Bez termínu";
     }
-    return { lvl, text, next };
+    return { lvl, text, next, nextKm, nextDate, odhad, dd };
   }
   const intervaly = A.intervaly.map((i) => ({ ...i, s: stav(i) }));
 
@@ -54,7 +58,7 @@
   const faktury = A.servis.filter((s) => s.cena);
   const sumCena = faktury.reduce((a, s) => a + s.cena, 0);
   const stats = [
-    { label: "Najeto", value: `${num(curKm)} km`, sub: "při koupi 10/2026" },
+    { label: "Najeto", value: `${num(curKm)} km`, sub: savedKm ? "zadáno ručně" : "při koupi 10/2026" },
     { label: "Stáří", value: `${years} let`, sub: "1. registrace 2/2018" },
     { label: "STK", value: stk.s.lvl === "bad" ? "Prošlá" : "Platná", sub: `platnost do ${fmt(stk.dalsiDatum)}`, cls: stk.s.lvl === "bad" ? "bad" : stk.s.lvl === "warn" ? "warn" : "" },
     { label: "Doložené náklady", value: `${num(sumCena)} Kč`, sub: `${faktury.length} faktur` }
@@ -65,6 +69,27 @@
       <div class="value">${esc(s.value)}</div>
       <div class="sub">${esc(s.sub)}</div>
     </div>`).join("");
+
+  // --- příští údržba (při kolika km / kdy)
+  const planItems = intervaly
+    .filter((i) => i.kratce && (i.s.nextKm || i.s.nextDate))
+    .map((i) => ({ i, key: i.s.lvl === "bad" ? -1 : (i.s.nextKm || curKm + Math.max(0, i.s.dd || 0) * 75) }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ i }) => {
+      const s = i.s;
+      const main = s.nextKm ? `${s.odhad ? "≈ " : ""}${num(Math.round(s.nextKm / 100) * 100)} km` : (i.dalsiDatum ? fmt(i.dalsiDatum) : fmt(s.nextDate));
+      const sub = s.nextKm && s.nextDate ? `nebo ${i.dalsiDatum ? fmt(i.dalsiDatum) : fmt(s.nextDate)}` : s.nextKm ? `naposledy při ${s.odhad ? "≈ " : ""}${num(i.km != null ? i.km : i.kmOdhad)} km` : `naposledy ${fmt(i.posledni)}`;
+      const st = s.lvl === "bad" ? "už prošlé" : s.lvl === "warn" ? "brzy" : "v pořádku";
+      return `<div class="plan-item"><div class="label">${esc(i.kratce)}</div><div class="value">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="plan-st"><span class="dot ${s.lvl}"></span>${st}</div></div>`;
+    });
+  $("plan").innerHTML = planItems.join("");
+  const kmIn = $("km-input");
+  kmIn.value = curKm;
+  kmIn.addEventListener("change", () => {
+    const v = parseInt(String(kmIn.value).replace(/\s/g, ""), 10);
+    try { if (v && v >= A.kmPriKoupi) localStorage.setItem("auto-km", v); else localStorage.removeItem("auto-km"); } catch (_) {}
+    location.reload();
+  });
 
   // --- co řešit
   const rank = { bad: 0, warn: 1 };

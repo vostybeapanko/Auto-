@@ -45,6 +45,17 @@ code { font-size: 0.95em; }
 .stat.bad .value { color: var(--bad); }
 .stat.warn .value { color: var(--warn); }
 
+.plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.plan-item { background: var(--surface); padding: 14px 16px; }
+.plan-item .label { font-size: 13px; color: var(--muted); }
+.plan-item .value { font-size: 20px; font-weight: 650; margin-top: 4px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.plan-item .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.plan-st { font-size: 13px; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+.plan-note { margin-top: 12px; }
+.km-field { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.km-field input { font: inherit; font-size: 15px; color: var(--text); width: 104px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .plan { grid-template-columns: repeat(2, 1fr); } .plan-item .value { font-size: 18px; } }
+
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
 .card h2 { margin-bottom: 14px; }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
