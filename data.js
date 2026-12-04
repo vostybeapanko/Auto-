@@ -39,11 +39,11 @@ window.AUTO = {
   intervaly: [
     { co: "STK + emise", kratce: "STK", posledni: "2026-02", km: 242681, dalsiDatum: "2028-02", pozn: "dle carVertical; přesný den ověřit v ORV" },
     { co: "Brzdová kapalina", kratce: "Brzdová kapalina", posledni: "2024-11-21", km: 214060, mesice: 24 },
-    { co: "Motorový olej + filtr", kratce: "Olej + filtr", posledni: "2025-10-27", km: null, kmOdhad: 234000, mesice: 12, kmInterval: 15000 },
+    { co: "Motorový olej + filtr", kratce: "Olej + filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, mesice: 12, kmInterval: 15000 },
     { co: "Olej DSG + filtr", kratce: "Olej DSG", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
     { co: "Palivový filtr", kratce: "Palivový filtr", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
-    { co: "Vzduchový a kabinový filtr", kratce: "Vzduch. a kabin. filtr", posledni: "2025-10-27", km: null, kmOdhad: 234000, mesice: 12, kmInterval: 30000 },
-    { co: "Rozvody + vodní pumpa", posledni: "2022-10-20", km: 160537, pozn: "interval ověřit dle VIN" },
+    { co: "Vzduchový a kabinový filtr", kratce: "Vzduch. a kabin. filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, mesice: 12, kmInterval: 30000 },
+    { co: "Rozvody + vodní pumpa", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 150000, pozn: "předtím 10/2022 při 160 537 km" },
     { co: "Zadní brzdy", posledni: "2025-04-25", km: 221708, pozn: "podle opotřebení" },
     { co: "Přední brzdy", posledni: null, pozn: "výměna nedoložena" },
     { co: "12V baterie", posledni: null, pozn: "výměna nedoložena" },
@@ -51,6 +51,7 @@ window.AUTO = {
   ],
 
   servis: [
+    { d: "2026-12-04", km: null, kde: "Servis (ruční účet, cena s DPH)", kat: ["olej", "rozvody"], co: "Rozvodová sada 8 100, řemen čerpadla 1 000, drážkový řemen 380, olej 2 430, olejový filtr 390, filtry 450, práce 5 400", cena: 18150 },
     { d: "2026-07", km: 252530, kde: "Záznam km (carVertical)", kat: ["km"], co: "Poslední veřejný záznam tachometru před koupí", cena: null },
     { d: "2026-02", km: 242681, kde: "STK (carVertical)", kat: ["stk"], co: "STK úspěšně, platnost tedy do 2/2028", cena: null },
     { d: "2025-10-27", km: null, kde: "Pavel Diviš, Újezd u Brna", kat: ["olej"], co: "Olej Mobil 5W-30, olejový, vzduchový a kabinový filtr, diagnostika, přezutí", cena: 6426 },
