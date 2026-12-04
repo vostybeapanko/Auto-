@@ -41,8 +41,8 @@ window.AUTO = {
     { co: "Brzdová kapalina", kratce: "Brzdová kapalina", posledni: "2024-11-21", km: 214060, mesice: 24 },
     { co: "Motorový olej + filtr", kratce: "Olej + filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, mesice: 12, kmInterval: 15000 },
     { co: "Olej DSG + filtr", kratce: "Olej DSG", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
-    { co: "Palivový filtr", kratce: "Palivový filtr", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
-    { co: "Vzduchový a kabinový filtr", kratce: "Vzduch. a kabin. filtr", posledni: "2025-10-27", km: null, kmOdhad: 234000, mesice: 12, kmInterval: 30000 },
+    { co: "Palivový filtr", kratce: "Palivový filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 60000 },
+    { co: "Vzduchový a kabinový filtr", kratce: "Vzduch. a kabin. filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, mesice: 12, kmInterval: 30000 },
     { co: "Rozvody + vodní pumpa", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 150000, pozn: "předtím 10/2022 při 160 537 km" },
     { co: "Zadní brzdy", posledni: "2025-04-25", km: 221708, pozn: "podle opotřebení" },
     { co: "Přední brzdy", posledni: null, pozn: "výměna nedoložena" },
@@ -51,6 +51,7 @@ window.AUTO = {
   ],
 
   servis: [
+    { d: "2026-12-04", km: null, kde: "Filtry Bosch (mimo účet)", kat: ["olej"], co: "Palivový filtr Bosch N 0014, vzduchový filtr Bosch S 0287, kabinový filtr Bosch s aktivním uhlím", cena: null },
     { d: "2026-12-04", km: null, kde: "Servis (ruční účet, cena s DPH)", kat: ["olej", "rozvody"], co: "Rozvodová sada 8 100, řemen čerpadla 1 000, drážkový řemen 380, olej 2 430, olejový filtr 390, chladicí kapalina (Fridex) 450, práce 5 400", cena: 18150 },
     { d: "2026-07", km: 252530, kde: "Záznam km (carVertical)", kat: ["km"], co: "Poslední veřejný záznam tachometru před koupí", cena: null },
     { d: "2026-02", km: 242681, kde: "STK (carVertical)", kat: ["stk"], co: "STK úspěšně, platnost tedy do 2/2028", cena: null },
