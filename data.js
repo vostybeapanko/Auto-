@@ -51,7 +51,7 @@ window.AUTO = {
   ],
 
   servis: [
-    { d: "2026-12-04", km: null, kde: "Filtry Bosch – dar, zdarma", kat: ["olej"], co: "Palivový filtr Bosch N 0014, vzduchový filtr Bosch S 0287, kabinový filtr Bosch s aktivním uhlím", cena: null },
+    { d: "2026-12-04", km: null, kde: "Díly: Truck Motor Třebíč, faktura 264113009 z 1. 12. 2026", kat: ["olej"], co: "Palivový filtr Bosch 1 457 070 014 (431 Kč), vzduchový filtr Bosch F 026 400 287 (217 Kč), kabinový filtr Bosch 0 986 628 630 (294 Kč); ceny s DPH, jen kusy pro Octavii", cena: 942 },
     { d: "2026-12-04", km: null, kde: "Servis (ruční účet, cena s DPH)", kat: ["olej", "rozvody"], co: "Rozvodová sada 8 100, řemen čerpadla 1 000, drážkový řemen 380, olej 2 430, olejový filtr 390, chladicí kapalina (Fridex) 450, práce 5 400", cena: 18150 },
     { d: "2026-07", km: 252530, kde: "Záznam km (carVertical)", kat: ["km"], co: "Poslední veřejný záznam tachometru před koupí", cena: null },
     { d: "2026-02", km: 242681, kde: "STK (carVertical)", kat: ["stk"], co: "STK úspěšně, platnost tedy do 2/2028", cena: null },
