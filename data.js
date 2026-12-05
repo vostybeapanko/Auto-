@@ -36,14 +36,24 @@ window.AUTO = {
   ],
 
   // interval: měsíce a/nebo km od posledního provedení
+  // Průměrný roční nájezd pro odhad tachometru
+  kmRocne: 30000,
+
+  // Intervaly podle researche 12/2026 (praxe pro EA288 CRMB + DQ250; v `zdroj` oficiální údaj Škody)
+  // osa: false = nezobrazovat na kilometrové ose
   intervaly: [
-    { co: "STK + emise", kratce: "STK", posledni: "2026-02", km: 242681, dalsiDatum: "2028-02", pozn: "dle carVertical; přesný den ověřit v ORV" },
-    { co: "Brzdová kapalina", kratce: "Brzdová kapalina", posledni: "2024-11-21", km: 214060, mesice: 24 },
-    { co: "Motorový olej + filtr", kratce: "Olej + filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, mesice: 12, kmInterval: 15000 },
-    { co: "Olej DSG + filtr", kratce: "Olej DSG", posledni: "2025-04-25", km: 221708, kmInterval: 60000 },
-    { co: "Palivový filtr", kratce: "Palivový filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 60000 },
-    { co: "Vzduchový a kabinový filtr", kratce: "Vzduch. a kabin. filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, mesice: 12, kmInterval: 30000 },
-    { co: "Rozvody + vodní pumpa", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 150000, pozn: "předtím 10/2022 při 160 537 km" },
+    { co: "STK + emise", kratce: "STK", posledni: "2026-02", km: 242681, dalsiDatum: "2028-02", zdroj: "zákon: 2 roky", pozn: "dle carVertical; přesný den ověřit v ORV" },
+    { co: "Brzdová kapalina", kratce: "Brzdová kapalina", posledni: "2024-11-21", km: 214060, mesice: 24, zdroj: "Škoda: 2 roky" },
+    { co: "Olej DSG DQ250 + filtr, adaptace", kratce: "Olej DSG", posledni: "2025-04-25", km: 221708, kmInterval: 45000, zdroj: "Škoda: 60 000 km; praxe 40–50 tis." },
+    { co: "Motorový olej + filtr (VW 507 00)", kratce: "Olej + filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, mesice: 12, kmInterval: 15000, zdroj: "Škoda QI4: 15 000 km / 1 rok (LongLife až 30 000 / 2 roky)" },
+    { co: "Kabinový (pylový) filtr", kratce: "Kabinový filtr", posledni: "2026-12-04", km: null, mesice: 12, zdroj: "Škoda: 2 roky; praxe ročně" },
+    { co: "Palivový filtr", kratce: "Palivový filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 60000, zdroj: "Škoda: 90 000 km; praxe 30–60 tis." },
+    { co: "Vzduchový filtr", kratce: "Vzduchový filtr", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 60000, mesice: 72, zdroj: "Škoda: 90 000 km / 6 let" },
+    { co: "Diagnostika: popel v DPF, EGR, korekce vstřiků, žhavicí svíčky", kratce: "Diagnostika DPF", posledni: null, pozn: "udělat při příštím servisu, pak každých 30 000 km", zdroj: "Škoda: kontrola DPF od 180 000 km každých 30 000 km" },
+    { co: "Rozvody + vodní pumpa", kratce: "Rozvody", osa: false, posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 150000, mesice: 60, zdroj: "Škoda: 210 000 km; servisy 120–150 tis. / 5–6 let", pozn: "předtím 10/2022 při 160 537 km" },
+    { co: "Drážkový řemen", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 150000, mesice: 60, zdroj: "Škoda: jen kontrola; měnit s rozvody" },
+    { co: "Řemen čerpadla (olejového?)", posledni: "2026-12-04", km: null, kmOdhad: 263000, kmInterval: 150000, mesice: 60, zdroj: "mokrý řemen olejového čerpadla EA288, měnit s rozvody", pozn: "na účtu „řemen čerpadlo“ – ověřit u servisu" },
+    { co: "Chladicí kapalina", posledni: "2026-12-04", km: null, mesice: 60, zdroj: "Škoda: jen kontrola; měnit s rozvody", pozn: "hladinu kontrolovat měsíčně" },
     { co: "Zadní brzdy", posledni: "2025-04-25", km: 221708, pozn: "podle opotřebení" },
     { co: "Přední brzdy", posledni: null, pozn: "výměna nedoložena" },
     { co: "12V baterie", posledni: null, pozn: "výměna nedoložena" },
@@ -79,7 +89,8 @@ window.AUTO = {
 
   // Ručně sledované body pro "Co řešit" (lvl: bad | warn)
   alerty: [
-    { lvl: "warn", co: "Svolávací akce – šroub řízení", text: "Octavie 2014–2024, výměna zdarma; ověřit VIN v autorizovaném servisu" }
+    { lvl: "warn", co: "Svolávací akce – šroub řízení", text: "Octavie 2014–2024, výměna zdarma; ověřit VIN v autorizovaném servisu" },
+    { lvl: "warn", co: "Ověřit u servisu", text: "obsahovala rozvodová sada vodní pumpu? Je „řemen čerpadlo“ mokrý řemen olejového čerpadla?" }
   ],
 
   // Veřejné zdroje podle VIN / SPZ
@@ -151,6 +162,8 @@ window.AUTO = {
   ],
 
   pozor: [
+    "Chladicí kapalina – hladinu kontrolovat jednou měsíčně; úbytek bez stopy = chladič EGR nebo vodní pumpa.",
+    "Motorový olej – zapisovat dolitý olej; nad ~1 l / 3–5 tis. km řešit.",
     "Olej pod vanou – najít zdroj (zmíněno při koupi).",
     "Lak zadních pravých dveří – známá vada z koupě.",
     "Spínač 5. dveří – v 11/2020 nefunkční, vyzkoušet.",
